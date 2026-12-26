@@ -1,11 +1,14 @@
-﻿import { Pool } from 'pg';
-import { env } from '../config/env';
+﻿import { Pool } from "pg";
 
-export const pool = new Pool({ connectionString: env.DATABASE_URL });
+const connectionString = process.env.DATABASE_URL!;
+const needsSsl =
+  /sslmode=(require|prefer|no-verify)/i.test(connectionString) ||
+  ["require", "prefer", "no-verify"].includes(
+    (process.env.PGSSLMODE ?? "").toLowerCase()
+  ) ||
+  connectionString.includes("render.com");
 
-export async function initDb(): Promise<void> {
-  await pool.query(
-    `INSERT INTO matches (id, title) VALUES ('demo','India vs Australia — Demo')
-     ON CONFLICT (id) DO NOTHING`
-  );
-}
+export const pool = new Pool({
+  connectionString,
+  ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+});
