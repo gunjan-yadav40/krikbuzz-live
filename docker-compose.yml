@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: krikbuzz-postgres
+    environment:
+      POSTGRES_USER: krik
+      POSTGRES_PASSWORD: krik
+      POSTGRES_DB: krikbuzz
+    ports:
+      - "5432:5432"
+    volumes:
+      - krikbuzz_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krik -d krikbuzz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: krikbuzz-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    container_name: krikbuzz-server-1
+    environment:
+      PORT: 4000
+      NODE_ENV: development
+      DATABASE_URL: postgres://krik:krik@postgres:5432/krikbuzz
+      REDIS_URL: redis://redis:6379
+      REDIS_CHANNEL_PREFIX: krikbuzz
+      JWT_SECRET: dev-secret-change-me-at-least-16-chars
+      CLIENT_ORIGIN: http://localhost:5173
+      LLM_PROVIDER: none
+      LLM_MODEL: llama-3.1-8b-instant
+      LLM_API_KEY: ""
+      INSTANCE_ID: instance-1
+      ADMIN_EMAIL: admin@krikbuzz.dev
+      RUN_SIMULATOR: "true"
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  server2:
+    build: ./server
+    container_name: krikbuzz-server-2
+    environment:
+      PORT: 4000
+      NODE_ENV: development
+      DATABASE_URL: postgres://krik:krik@postgres:5432/krikbuzz
+      REDIS_URL: redis://redis:6379
+      REDIS_CHANNEL_PREFIX: krikbuzz
+      JWT_SECRET: dev-secret-change-me-at-least-16-chars
+      CLIENT_ORIGIN: http://localhost:5173
+      LLM_PROVIDER: none
+      LLM_MODEL: llama-3.1-8b-instant
+      LLM_API_KEY: ""
+      INSTANCE_ID: instance-2
+      ADMIN_EMAIL: admin@krikbuzz.dev
+      RUN_SIMULATOR: "false"
+    ports:
+      - "4001:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  krikbuzz_pgdata:

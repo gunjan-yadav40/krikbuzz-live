@@ -1,0 +1,45 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-pitch-950 text-slate-100 antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(163,230,53,0.08), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(56,189,248,0.06), transparent);
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    outline: 2px solid #a3e635;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-pitch-900/80 border border-pitch-700/60 shadow-card backdrop-blur-sm;
+  }
+  .card-title {
+    @apply text-xs font-semibold uppercase tracking-widest text-lime-400/80;
+  }
+  .btn-primary {
+    @apply rounded-xl bg-lime-500 hover:bg-lime-400 text-pitch-950 font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply rounded-xl bg-pitch-800 hover:bg-pitch-700 text-slate-200 transition-all active:scale-95;
+  }
+  .input {
+    @apply w-full rounded-xl bg-pitch-950/70 border border-pitch-700 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-lime-400 transition-colors;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .skeleton {
+    @apply rounded-lg bg-gradient-to-r from-pitch-800 via-pitch-700 to-pitch-800 bg-[length:200%_100%] animate-shimmer;
+  }
+}
