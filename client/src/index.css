@@ -3,43 +3,42 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+  html { scroll-behavior: smooth; }
   body {
-    @apply bg-pitch-950 text-slate-100 antialiased;
+    @apply bg-ink-950 text-slate-100 antialiased;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(163,230,53,0.08), transparent),
-      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(56,189,248,0.06), transparent);
+      radial-gradient(ellipse 70% 40% at 50% -8%, rgba(34,211,238,0.10), transparent),
+      radial-gradient(ellipse 50% 35% at 100% 0%, rgba(139,92,246,0.10), transparent);
     background-attachment: fixed;
   }
-  :focus-visible {
-    outline: 2px solid #a3e635;
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
+  :focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; border-radius: 6px; }
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl bg-pitch-900/80 border border-pitch-700/60 shadow-card backdrop-blur-sm;
+  .glass {
+    @apply rounded-2xl bg-ink-900/70 border border-white/[0.06] shadow-glass backdrop-blur-xl;
   }
-  .card-title {
-    @apply text-xs font-semibold uppercase tracking-widest text-lime-400/80;
+  .glass-soft {
+    @apply rounded-xl bg-ink-800/60 border border-white/[0.05];
   }
-  .btn-primary {
-    @apply rounded-xl bg-lime-500 hover:bg-lime-400 text-pitch-950 font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed;
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest;
   }
-  .btn-ghost {
-    @apply rounded-xl bg-pitch-800 hover:bg-pitch-700 text-slate-200 transition-all active:scale-95;
+  .grad-btn {
+    @apply rounded-xl bg-brand-grad font-bold text-white transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed;
+    background-size: 160% 100%;
   }
-  .input {
-    @apply w-full rounded-xl bg-pitch-950/70 border border-pitch-700 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-lime-400 transition-colors;
+  .grad-btn:hover { background-position: 100% 0; }
+  .ghost-btn {
+    @apply rounded-xl bg-ink-700 hover:bg-ink-600 text-slate-200 transition-all active:scale-[0.98];
   }
-  .tabular {
-    font-variant-numeric: tabular-nums;
+  .field {
+    @apply w-full rounded-xl bg-ink-950/80 border border-white/10 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-brand-cyan transition-colors;
   }
+  .num { font-variant-numeric: tabular-nums; }
   .skeleton {
-    @apply rounded-lg bg-gradient-to-r from-pitch-800 via-pitch-700 to-pitch-800 bg-[length:200%_100%] animate-shimmer;
+    @apply rounded-lg bg-gradient-to-r from-ink-800 via-ink-700 to-ink-800 bg-[length:200%_100%] animate-pulse;
   }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
 }

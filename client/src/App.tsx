@@ -9,7 +9,7 @@ function parseMatchId(): { id: string; title: string } {
   const id = m ? decodeURIComponent(m[1]) : 'demo';
   return {
     id,
-    title: id === 'demo' ? 'India vs Australia — Demo' : `Match ${id}`,
+    title: id === 'demo' ? 'India vs Pakistan — Live Demo' : `Match ${id}`,
   };
 }
 
