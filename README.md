@@ -4,7 +4,6 @@ A real-time, mobile-first cricket match centre built for sub-second live updates
 
 ## Live Deployments
 - **Frontend (Vercel):** https://krikbuzz-live-amber.vercel.app
-- **Backend API & WebSocket (Render):** https://krikbuzz-live-1-vnha.onrender.com
 - **Health Check:** https://krikbuzz-live-1-vnha.onrender.com/api/health
 - **Repository:** https://github.com/gunjan-yadav40/krikbuzz-live
 
