@@ -4,6 +4,7 @@ A real-time, mobile-first cricket match centre built for sub-second live updates
 
 ## Live Deployments
 - **Frontend (Vercel):** https://krikbuzz-live-amber.vercel.app
+- **Backend API & WebSocket (Render):** https://krikbuzz-live-1-vnha.onrender.com
 - **Health Check:** https://krikbuzz-live-1-vnha.onrender.com/api/health
 - **Repository:** https://github.com/gunjan-yadav40/krikbuzz-live
 
@@ -24,16 +25,16 @@ A real-time, mobile-first cricket match centre built for sub-second live updates
 - **Horizontal Scaling (G1):** Redis pub/sub bus fans out live events across multiple server instances (`instance-1`, `instance-2`).
 
 ## Core API Contract
-- `GET /api/health` → `{ "status": "ok" }`
-- `POST /api/auth/signup` `{ email, password, name }` → `{ "token": "...", "user": {...} }`
-- `POST /api/auth/login` `{ email, password }` → `{ "token": "...", "user": {...} }`
+- `GET /api/health` -> `{ "status": "ok" }`
+- `POST /api/auth/signup` `{ email, password, name }` -> `{ "token": "...", "user": {...} }`
+- `POST /api/auth/login` `{ email, password }` -> `{ "token": "...", "user": {...} }`
 - `GET /api/matches`
-- `GET /api/matches/:id/balls?since=<seq>` → `{ "balls": [...] }`
-- `WebSocket /ws?matchId=<id>&since=<seq>` → JSON messages with `"type": "ball"` and increasing `"seq"`
+- `GET /api/matches/:id/balls?since=<seq>` -> `{ "balls": [...] }`
+- `WebSocket /ws?matchId=<id>&since=<seq>` -> JSON messages with `"type": "ball"` and increasing `"seq"`
 - `POST /api/matches/:id/predictions` `{ innings, over, bucket }`
 - `GET /api/matches/:id/leaderboard`
 - `POST /api/matches/:id/chat` `{ text }`
-- `POST /api/matches/:id/ask` `{ question }` → `{ "answer": "..." }`
+- `POST /api/matches/:id/ask` `{ question }` -> `{ "answer": "..." }`
 - `POST /api/matches/:id/simulate` (admin only)
 
 ## Environment Variables
@@ -57,5 +58,18 @@ A real-time, mobile-first cricket match centre built for sub-second live updates
 ## Local Development
 
 ### 1. Start Infrastructure
-```bash
 docker compose up -d
+
+### 2. Run Backend
+cd server && npm install && npm run build && npm start
+
+### 3. Run Frontend
+cd client && npm install && npm run dev
+
+## Testing
+npx vitest run tests/redis-fanout.test.ts
+
+## Walkthrough Highlights
+- **Reconnect Replay:** Clients track the highest rendered `seq` and reconnect to `/ws?matchId=demo&since=<lastSeq>`. The server buffers live pub/sub events, queries missed balls from Postgres (`seq > lastSeq ORDER BY seq ASC`), replays them in order, and then flushes buffered live balls while deduplicating by `seq`.
+- **Preventing Hallucinations:** Structured match state (scorecard, batting/bowling totals, recent balls) is computed deterministically from Postgres and injected into the LLM prompt. Questions outside the current match snapshot are refused.
+- **Scaling to 100,000 Fans:** Single-node WebSocket memory/FD limits break first. Scaling requires horizontally scaled stateless WS gateway pods behind a load balancer using Redis pub/sub, caching recent balls in Redis for reconnect bursts (with jittered client backoff), read replicas / PgBouncer for Postgres, and caching/rate-limiting LLM calls.
